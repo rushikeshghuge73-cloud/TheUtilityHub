@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Utility Hub (Tabbed)</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Tone.js for sound effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+    <style>
+        /* Custom Tailwind Configuration - Defining the theme's colors */
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#1d4ed8', /* Original primary blue - secondary use */
+                        'accent-vibrant': '#06b6d4', /* Electric Cyan/Blue - Main vibrant accent */
+                        'bg-dark': '#111827', /* Deep Slate Gray - Main page background */
+                        'text-light': '#f3f4f6', /* Off-white for general text */
+                        'card-glass': 'rgba(255, 255, 255, 0.08)', /* Translucent light for Glassmorphism */
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Poppins', 'sans-serif'],
+                    },
+                }
+            }
+        }
+        
+        /* --- Dark Page Background with Subtle Texture (New Dark Mode Base) --- */
+        .dark-page-bg {
+            background-color: #111827; /* bg-dark */
+            /* Subtle dark gradient/texture */
+            background-image: radial-gradient(at 0% 0%, rgba(26, 32, 44, 0.5) 0px, transparent 50%),
+                              radial-gradient(at 100% 100%, rgba(60, 60, 80, 0.3) 0px, transparent 50%);
+            color: #f3f4f6;
+        }
+
+        /* --- Glassmorphism Card Style Overhaul --- */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.08); /* Slightly translucent light for Glassmorphism */
+            backdrop-filter: blur(8px); /* Frosted Glass Effect */
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 1.5rem;
+            transition: all 0.4s ease;
+            padding: 2rem;
+            /* Neumorphism blend: light border and deep shadow for elevation */
+            border: 1px solid rgba(255, 255, 255, 0.15); 
+            box-shadow: 
+                0 4px 6px rgba(0, 0, 0, 0.1), 
+                0 10px 20px rgba(0, 0, 0, 0.4); 
+        }
+        
+        /* --- Input/Display Styling (Invert for Dark Mode) --- */
+        .neumorphic-input {
+            background: rgba(0, 0, 0, 0.2); /* Darker inset for inputs */
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 0.75rem 1rem;
+            border-radius: 1rem;
+            color: #f3f4f6;
+            box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.5), inset -2px -2px 5px rgba(255, 255, 255, 0.05); 
+            transition: all 0.3s ease-in-out;
+        }
+        .neumorphic-input:focus {
+            outline: none;
+             /* Focus ring color is the vibrant accent */
+            box-shadow: 
+                inset 2px 2px 5px rgba(0, 0, 0, 0.5), 
+                inset -2px -2px 5px rgba(255, 255, 255, 0.05),
+                0 0 0 3px #06b6d4; /* Vibrant accent color ring */
+        }
+        
+        /* --- Button Overhaul --- */
+
+        /* Accent Button (Vibrant Cyan) */
+        .neumorphic-btn-accent {
+            background: #06b6d4; /* accent-vibrant */
+            color: #111827; /* Dark text for contrast */
+            box-shadow: 0 4px 10px rgba(6, 182, 212, 0.6);
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        .neumorphic-btn-accent:hover {
+            background: #0ea5e9;
+            box-shadow: 0 6px 15px rgba(6, 182, 212, 0.8);
+            transform: translateY(-1px) scale(1.005);
+        }
+        .neumorphic-btn-accent:active {
+            box-shadow: inset 2px 2px 5px #06b6d4; /* Pressed state effect */
+            transform: scale(0.98);
+        }
+
+        /* Secondary Button (Translucent dark gray) */
+        .neumorphic-btn-secondary {
+            background: rgba(255, 255, 255, 0.1); /* Slightly lighter glass */
+            color: #f3f4f6; /* Light text */
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            transition: all 0.3s ease;
+        }
+        .neumorphic-btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+            transform: scale(1.005);
+        }
+        .neumorphic-btn-secondary:active {
+            box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.5); /* Pressed state effect */
+            transform: scale(0.98);
+        }
+
+        /* --- Specific Component Overrides for Dark Theme --- */
+        
+        /* Digital Clock Display (Uses Accent Color) */
+        .clock-display-neumorphic {
+            background: rgba(0, 0, 0, 0.2);
+            color: #06b6d4; /* Vibrant accent color */
+            text-shadow: 0 0 10px rgba(6, 182, 212, 0.5); /* Subtle glow */
+            box-shadow: inset 3px 3px 7px rgba(0, 0, 0, 0.5), inset -5px -5px 10px rgba(255, 255, 255, 0.05);
+            font-weight: 700;
+        }
+        #timer-display {
+            color: #06b6d4 !important; /* Vibrant accent for timer */
+        }
+        
+        /* Age Card Overrides */
+        .age-display-box {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.5);
+        }
+        /* Numbers use vibrant accent color */
+        .age-display-box #age-years, .age-display-box #age-months, .age-display-box #age-days { 
+            color: #06b6d4; 
+            text-shadow: 0 0 5px rgba(6, 182, 212, 0.4);
+        } 
+        .countdown-display-box {
+            /* Bold accent color background for maximum visibility */
+            background: linear-gradient(90deg, #06b6d4, #38bdf8);
+            color: #111827;
+            box-shadow: 0 8px 15px -4px rgba(6, 182, 212, 0.7);
+        }
+
+
+        /* Header & Footer Styling */
+        .text-gradient {
+            /* Using a lighter gradient for the title (Accent/White) */
+            background-image: linear-gradient(45deg, #06b6d4, #f3f4f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            color: transparent;
+        }
+
+        /* --- TAB BUTTON STYLING OVERHAUL --- */
+        .tab-btn {
+            /* Increased padding for better look */
+            padding: 0.75rem 1.25rem; /* py-3 px-5 equivalent */
+            border-radius: 0.75rem; /* rounded-xl equivalent */
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            white-space: nowrap; /* Keep this to prevent text wrapping */
+            /* Removed overflow: hidden and text-overflow: ellipsis to ensure full text visibility */
+            margin-bottom: 0.5rem; 
+            border: 1px solid transparent;
+            /* Default appearance (inactive state shadow) */
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3); 
+        }
+
+        /* Inactive State */
+        .tab-btn.neumorphic-btn-secondary {
+            background: rgba(255, 255, 255, 0.05); /* Slightly less bright when inactive */
+            color: #9ca3af; /* Gray text when inactive */
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+        .tab-btn:hover:not(.neumorphic-btn-accent) {
+            background: rgba(255, 255, 255, 0.15); /* Brighter hover for inactive tabs */
+            color: #f3f4f6;
+            transform: translateY(-1px);
+        }
+
+        /* Active State Override - Make it stand out strongly */
+        .tab-btn.neumorphic-btn-accent {
+            color: #111827; /* Dark text on bright accent */
+            font-weight: 700;
+            background: #06b6d4;
+            /* Stronger accent shadow on active tab */
+            box-shadow: 0 4px 15px rgba(6, 182, 212, 0.8), 0 0 10px rgba(6, 182, 212, 0.5); 
+            border-color: #06b6d4;
+            transform: translateY(-2px); /* Give it a little lift */
+        }
+
+        /* Scrollbar styling for tabs container on webkit browsers (Chrome, Safari) */
+        #utility-tabs::-webkit-scrollbar {
+            height: 4px; /* Thin scrollbar */
+        }
+        #utility-tabs::-webkit-scrollbar-thumb {
+            background-color: rgba(6, 182, 212, 0.5); /* Accent color */
+            border-radius: 2px;
+        }
+        #utility-tabs::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05); /* Very dark track */
+        }
+        
+        /* --- CALCULATOR: CLASSIC DIGITAL THEME (Updated for Photorealism) --- */
+        .calculator-grid-container {
+            background-color: #1a202c; /* Dark screen background for the body */
+            border-radius: 1.5rem;
+            padding: 1.5rem; 
+            /* Deep, realistic plastic outer shadow */
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.8), 0 0 0 1px #222; 
+            border: 1px solid #222;
+            transition: all 0.3s ease;
+        }
+
+        /* Display Screen (Recessed Digital Look) */
+        #calc-display-container {
+            background-color: #111827; /* Very dark background for screen */
+            border-radius: 0.75rem;
+            padding: 1rem;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.9), inset 0 2px 5px rgba(255, 255, 255, 0.05);
+            border: 1px solid #333;
+        }
+        #calc-display {
+            color: #90ee90; /* Classic digital green color for primary display */
+            text-shadow: 0 0 5px rgba(144, 238, 144, 0.5); /* Subtle glow */
+            font-size: 3.5rem; 
+            min-height: 4rem;
+        }
+        #calc-history {
+            color: #6b7280; /* Dimmed history text */
+        }
+        
+        /* Button Base (Squircle/Raised Plastic) */
+        .calc-btn {
+            /* Prominently rounded corners (squircle look) */
+            border-radius: 20%; 
+            font-size: 1.5rem; 
+            font-weight: 700;
+            transition: all 0.15s ease-out;
+
+            /* 3D Raised Effect (Soft, deep shadow) */
+            box-shadow: 
+                0 4px 6px rgba(0, 0, 0, 0.6), 
+                0 10px 10px rgba(0, 0, 0, 0.2), 
+                inset 0 1px 0 rgba(255, 255, 255, 0.05); /* Highlight top edge */
+        }
+
+        /* Hover Effect: Lift and Brighten */
+        .calc-btn:hover {
+            transform: translateY(-2px); /* Slight lift */
+            filter: brightness(1.2); /* Brighten the color */
+            box-shadow: 
+                0 6px 12px rgba(0, 0, 0, 0.7), 
+                0 15px 15px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1); 
+        }
+
+        .calc-btn:active {
+            /* Deep press effect */
+            box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.9), inset -1px -1px 3px rgba(255, 255, 255, 0.03);
+            transform: scale(0.97);
+            filter: brightness(1); /* Reset brightness on press */
+        }
+        
+        /* Number/Function Buttons (Grey Background) */
+        .calc-btn-number, .calc-btn-function {
+            background-color: #374151; /* Medium Gray for numbers/functions */
+            color: #f3f4f6;
+        }
+
+        /* Operator Buttons (+, -, ×, ÷, =) (Light Blue/Cyan) */
+        .calc-btn-operator {
+            background-color: #06b6d4; /* Vibrant Cyan/Accent */
+            color: #111827; /* Dark text for contrast */
+            /* Add prominent outer glow for operators */
+            box-shadow: 
+                0 4px 6px rgba(0, 0, 0, 0.6), 
+                0 10px 10px rgba(0, 0, 0, 0.2), 
+                0 0 15px rgba(6, 182, 212, 0.7); /* Cyan Glow */
+        }
+        .calc-btn-operator:hover {
+            box-shadow: 
+                0 6px 12px rgba(0, 0, 0, 0.7), 
+                0 15px 15px rgba(0, 0, 0, 0.4),
+                0 0 20px rgba(6, 182, 212, 1); /* Intense Cyan Glow on hover */
+        }
+
+        /* Clear/Delete Buttons (Orange) */
+        .calc-btn-clear {
+            background-color: #f97316; /* Orange */
+            color: #111827;
+            /* Add prominent outer glow for clear/delete */
+            box-shadow: 
+                0 4px 6px rgba(0, 0, 0, 0.6), 
+                0 10px 10px rgba(0, 0, 0, 0.2),
+                0 0 15px rgba(249, 115, 22, 0.7); /* Orange Glow */
+        }
+        .calc-btn-clear:hover {
+             box-shadow: 
+                0 6px 12px rgba(0, 0, 0, 0.7), 
+                0 15px 15px rgba(0, 0, 0, 0.4),
+                0 0 20px rgba(249, 115, 22, 1); /* Intense Orange Glow on hover */
+        }
+
+        /* --- Text Case Converter specific styles --- */
+        .case-btn-main {
+            /* Accent style for core actions like Copy/Clear */
+            @apply neumorphic-btn-accent py-2 px-4 text-sm sm:text-base;
+        }
+        .case-counter-display {
+            @apply text-sm font-mono text-gray-400;
+        }
+        
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<!-- APPLY NEW DARK MODE BASE COLOR -->
+<body class="font-sans min-h-screen p-4 sm:p-8 flex flex-col items-center dark-page-bg">
+
+    <!-- Header -->
+    <header class="text-center mb-12">
+        <!-- APPLY CUSTOM TEXT GRADIENT CLASS -->
+        <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-gradient">
+            The Utility Hub
+        </h1>
+        <p class="text-gray-400 mt-2 text-lg">Sleek tools for a productive day.</p>
+    </header>
+
+    <!-- NEW: Tab Navigation Buttons (Updated Layout for Scroll and Centering) -->
+    <!-- Added pb-3 to ensure scrollbar doesn't overlap buttons on mobile -->
+    <div id="utility-tabs" class="w-full max-w-7xl mb-8 flex flex-nowrap overflow-x-auto justify-start md:justify-center gap-3 sm:gap-4 p-2 pb-3">
+        <!-- Buttons will be generated by JS here -->
+    </div>
+    
+    <!-- NEW: Single Content Area -->
+    <div id="utility-content-container" class="w-full max-w-md sm:max-w-lg md:max-w-xl">
+
+        <!-- 1. Unit Converter Card -->
+        <!-- NOTE: Card IDs added for JS toggling. Initial hidden/visible state handled by JS setup. -->
+        <div id="unit-converter-card" class="glass-card">
+            <h2 class="text-2xl font-bold mb-6 text-text-light flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3 text-accent-vibrant" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+                Unit Converter
+            </h2>
+
+            <div class="space-y-4">
+                <label for="from-value" class="block text-sm font-medium text-gray-300">Value to Convert</label>
+                <!-- Applied neumorphic-input style -->
+                <input type="number" id="from-value" class="w-full rounded-lg neumorphic-input" placeholder="Enter value">
+            </div>
+
+            <div class="flex items-center justify-between my-6 space-x-4">
+                <div class="w-5/12">
+                    <label for="from-unit" class="block text-sm font-medium text-gray-300">From</label>
+                    <!-- Applied neumorphic-input style to select -->
+                    <select id="from-unit" class="w-full rounded-lg neumorphic-input appearance-none cursor-pointer">
+                        <option value="celsius">Celsius</option>
+                        <option value="fahrenheit">Fahrenheit</option>
+                        <option value="kilograms">Kilograms</option>
+                        <option value="pounds">Pounds</option>
+                        <option value="meters">Meters</option>
+                        <option value="feet">Feet</option>
+                    </select>
+                </div>
+                <!-- Swap button styled with neumorphic-btn-secondary -->
+                <button id="swap-btn" class="p-2 mt-6 rounded-full neumorphic-btn-secondary swap-rotate transition duration-300 ease-in-out" style="width: 40px; height: 40px;">
+                    <!-- Icon for Swap -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" transform="rotate(90 10 10)" />
+                    </svg>
+                </button>
+                <div class="w-5/12">
+                    <label for="to-unit" class="block text-sm font-medium text-gray-300">To</label>
+                    <!-- Applied neumorphic-input style to select -->
+                    <select id="to-unit" class="w-full rounded-lg neumorphic-input appearance-none cursor-pointer">
+                        <option value="fahrenheit">Fahrenheit</option>
+                        <option value="celsius">Celsius</option>
+                        <option value="pounds">Pounds</option>
+                        <option value="kilograms">Kilograms</option>
+                        <option value="feet">Feet</option>
+                        <option value="meters">Meters</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Prominent Result Display with inset style (Uses Accent Color) -->
+            <div class="mt-8 p-4 rounded-xl text-center neumorphic-input" style="box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.5);">
+                <p class="text-sm font-medium text-gray-400">Converted Result:</p>
+                <div id="result-display" class="text-3xl font-extrabold text-accent-vibrant mt-1 transition duration-150">0.00</div>
+            </div>
+        </div>
+
+        <!-- 2. Clock & Timer Card -->
+        <div id="clock-timer-card" class="glass-card hidden">
+            <h2 class="text-2xl font-bold mb-6 text-text-light flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Digital Clock
+            </h2>
+
+            <!-- Clock Display: Styled with clock-display-neumorphic (Uses Accent Color) -->
+            <div id="clock-display" class="text-5xl sm:text-6xl lg:text-6xl font-mono text-center mb-4 rounded-xl flex-shrink-0 overflow-x-auto whitespace-nowrap clock-display-neumorphic p-4">
+                00:00:00
+            </div>
+
+            <!-- CLOCK CONTROL BUTTON: Applied neumorphic-btn-secondary -->
+            <button id="clock-control-btn" class="w-full py-2 px-4 mb-8 rounded-lg neumorphic-btn-secondary">
+                Pause Clock
+            </button>
+            
+            <hr class="my-4 border-gray-700">
+
+            <!-- Countdown Timer -->
+            <h3 class="text-xl font-bold mb-4 text-text-light flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-accent-vibrant" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Countdown Timer
+            </h3>
+
+            <div id="timer-inputs" class="flex space-x-3 mb-4 transition-opacity duration-300">
+                <!-- Applied neumorphic-input style -->
+                <input type="number" id="timer-minutes" class="w-1/2 text-center rounded-lg neumorphic-input" placeholder="Minutes (M)" min="0">
+                <!-- Applied neumorphic-input style -->
+                <input type="number" id="timer-seconds" class="w-1/2 text-center rounded-lg neumorphic-input" placeholder="Seconds (S)" min="0" max="59">
+            </div>
+
+            <div class="flex space-x-3 mb-6">
+                <!-- START BUTTON: Applied neumorphic-btn-accent (JS will update styles) -->
+                <button id="start-btn" class="flex-1 py-3 px-4 rounded-lg neumorphic-btn-secondary">
+                    Start
+                </button>
+                <!-- RESET BUTTON: Applied neumorphic-btn-secondary -->
+                <button id="reset-btn" class="flex-1 py-3 px-4 rounded-lg neumorphic-btn-secondary">
+                    Reset
+                </button>
+            </div>
+
+            <!-- Timer Display with Inset Style (Uses Accent Color) -->
+            <div id="timer-display" class="text-5xl font-mono mt-auto p-4 rounded-xl text-center neumorphic-input" style="box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.5);">
+                00:00
+            </div>
+        </div>
+        
+        <!-- 3. Currency Converter Card -->
+        <div id="currency-converter-card" class="glass-card hidden">
+            <h2 class="text-2xl font-bold mb-6 text-text-light flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2z" />
+                </svg>
+                Currency Converter
+            </h2>
+
+            <!-- Amount Input -->
+            <div class="space-y-4 mb-6">
+                <label for="currency-amount" class="block text-sm font-medium text-gray-300">Amount</label>
+                <!-- Applied neumorphic-input style -->
+                <input type="number" id="currency-amount" class="w-full rounded-lg neumorphic-input" placeholder="Enter amount" min="0">
+            </div>
+
+            <div class="flex items-center justify-between my-6 space-x-4">
+                <div class="w-5/12">
+                    <label for="from-currency" class="block text-sm font-medium text-gray-300">From</label>
+                    <!-- Applied neumorphic-input style to select -->
+                    <select id="from-currency" class="w-full rounded-lg neumorphic-input appearance-none cursor-pointer">
+                        <!-- Options populated by JS -->
+                    </select>
+                </div>
+                <!-- Simple icon for visual separation -->
+                <div class="p-2 mt-6 text-gray-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                    </svg>
+                </div>
+                <div class="w-5/12">
+                    <label for="to-currency" class="block text-sm font-medium text-gray-300">To</label>
+                    <!-- Applied neumorphic-input style to select -->
+                    <select id="to-currency" class="w-full rounded-lg neumorphic-input appearance-none cursor-pointer">
+                        <!-- Options populated by JS -->
+                    </select>
+                </div>
+            </div>
+
+            <!-- Convert Button: Applied neumorphic-btn-accent (Vibrant Cyan) -->
+            <button id="convert-currency-btn" class="w-full py-3 px-4 rounded-lg shadow-xl mb-3 neumorphic-btn-accent">
+                Convert Currency
+            </button>
+            
+            <!-- Live Rates Status/Display -->
+            <div class="text-xs text-gray-400 text-center mb-4">
+                Rates last fetched: <span id="last-updated-time" class="font-semibold text-gray-300">Never</span>
+            </div>
+
+            <!-- Result Display with Copy Button -->
+            <div class="mt-4 p-4 rounded-xl text-center flex justify-between items-center space-x-4 neumorphic-input" style="box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.5);">
+                <div class="text-left flex-1">
+                    <p class="text-sm font-medium text-gray-400">Exchange Result:</p>
+                    <!-- Display Area for Converted Currency (Uses Accent Color) -->
+                    <div id="currency-result-display" class="text-3xl font-extrabold text-accent-vibrant mt-1 transition duration-150">0.00</div>
+                </div>
+                <!-- Copy Button: Applied neumorphic-btn-secondary style for copy action -->
+                <button id="copy-currency-btn" class="p-3 rounded-lg neumorphic-btn-secondary" title="Copy to Clipboard" style="width: 50px; height: 50px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7v4a1 1 0 001 1h4a1 1 0 001-1V7m0 4h.01M16 12a1 1 0 00-1-1H9a1 1 0 00-1 1v4a1 1 0 001 1h4a1 1 0 001-1v-4m-6 4v.01M16 16v.01" />
+                    </svg>
+                </button>
+            </div>
+            <!-- Copy Success Message Container -->
+            <div id="copy-message" class="mt-2 text-sm font-semibold text-accent-vibrant text-center opacity-0 transition-opacity duration-300"></div>
+        </div>
+        
+        <!-- 4. BASIC CALCULATOR CARD -->
+        <div id="basic-calculator-card" class="glass-card flex flex-col p-4 sm:p-4 hidden">
+            <h2 class="text-2xl font-bold mb-4 text-text-light flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3 text-secondary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v3m-3-3l-.01.01M12 21V3m0 0h.01M12 3h.01M9 3v4m6-4v4m-6 4h.01M9 11h.01M9 15h.01M12 7h.01M12 11h.01M12 15h.01M15 7h.01M15 11h.01M15 15h.01M9 11h.01M9 15h.01" />
+                </svg>
+                Basic Calculator
+            </h2>
+            
+            <!-- Calculator Display Container (Now dark inset) -->
+            <div id="calc-display-container" class="rounded-lg mb-4">
+                <div id="calc-history" class="text-xl font-mono text-right h-6"></div>
+                <div id="calc-display" class="text-right">0</div>
+            </div>
+
+            <!-- Calculator Buttons Grid (Classic Digital Look) -->
+            <div class="calculator-grid-container">
+                <div class="grid grid-cols-4 gap-3">
+                    
+                    <!-- Row 1: Controls & Operators -->
+                    <!-- Orange for Clear/Delete -->
+                    <button class="calc-btn calc-btn-clear" data-value="clear">C</button>
+                    <button class="calc-btn calc-btn-clear" data-value="back">DEL</button>
+                    <button class="calc-btn calc-btn-function" data-value="%">%</button>
+                    <!-- Cyan for Divide -->
+                    <button class="calc-btn calc-btn-operator" data-value="/">÷</button>
+                    
+                    <!-- Row 2: Digits & Operators -->
+                    <!-- Gray for Numbers -->
+                    <button class="calc-btn calc-btn-number" data-value="7">7</button>
+                    <button class="calc-btn calc-btn-number" data-value="8">8</button>
+                    <button class="calc-btn calc-btn-number" data-value="9">9</button>
+                    <!-- Cyan for Multiply -->
+                    <button class="calc-btn calc-btn-operator" data-value="*">×</button>
+
+                    <!-- Row 3: Digits & Operators -->
+                    <!-- Gray for Numbers -->
+                    <button class="calc-btn calc-btn-number" data-value="4">4</button>
+                    <button class="calc-btn calc-btn-number" data-value="5">5</button>
+                    <button class="calc-btn calc-btn-number" data-value="6">6</button>
+                    <!-- Cyan for Minus -->
+                    <button class="calc-btn calc-btn-operator" data-value="-">-</button>
+
+                    <!-- Row 4: Digits & Operators -->
+                    <!-- Gray for Numbers -->
+                    <button class="calc-btn calc-btn-number" data-value="1">1</button>
+                    <button class="calc-btn calc-btn-number" data-value="2">2</button>
+                    <button class="calc-btn calc-btn-number" data-value="3">3</button>
+                    <!-- Cyan for Plus -->
+                    <button class="calc-btn calc-btn-operator" data-value="+">+</button>
+
+                    <!-- Row 5: 0, Decimal, Equals (0 spans 2 columns) -->
+                    <!-- Gray for 0 and Decimal -->
+                    <button class="calc-btn calc-btn-number col-span-2" data-value="0">0</button>
+                    <button class="calc-btn calc-btn-function" data-value=".">.</button>
+                    <!-- Cyan for Equals -->
+                    <button class="calc-btn calc-btn-operator" data-value="=">=</button>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- 5. Age & Birthday Countdown Tool -->
+        <div id="age-birthday-card" class="glass-card hidden">
+            <h2 class="text-2xl font-bold mb-6 text-text-light flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-4 4V3m-2 4h4M6 11h12M6 15h2M16 15h2M6 19h2M16 19h2M9 15h6M9 19h6m2-8a2 2 0 002-2V7a2 2 0 00-2-2H4a2 2 0 00-2 2v12a2 2 0 002 2h14a2 2 0 002-2v-4m-2 2h-4" />
+                </svg>
+                Age & Birthday Countdown
+            </h2>
+
+            <!-- Date of Birth Input -->
+            <div class="space-y-4 mb-6">
+                <label for="date-of-birth" class="block text-sm font-medium text-gray-300">Enter Your Date of Birth</label>
+                <!-- Applied neumorphic-input style -->
+                <input type="date" id="date-of-birth" class="w-full rounded-lg neumorphic-input transition duration-150">
+            </div>
+
+            <!-- Age Result Display: Dark Inset (Numbers use Accent Color) -->
+            <div class="p-4 rounded-xl shadow-inner mb-6 age-display-box">
+                <p class="text-lg font-semibold text-gray-400 mb-3 border-b border-gray-700 pb-2">Your Current Age</p>
+                <div class="flex justify-between text-center">
+                    <div>
+                        <!-- Primary blue numbers for emphasis -->
+                        <div id="age-years" class="text-3xl font-extrabold text-accent-vibrant">--</div>
+                        <p class="text-sm text-gray-400">Years</p>
+                    </div>
+                    <div>
+                        <div id="age-months" class="text-3xl font-extrabold text-accent-vibrant">--</div>
+                        <p class="text-sm text-gray-400">Months</p>
+                    </div>
+                    <div>
+                        <div id="age-days" class="text-3xl font-extrabold text-accent-vibrant">--</div>
+                        <p class="text-sm text-gray-400">Days</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Countdown Display: Bold Accent Gradient -->
+            <div class="p-4 rounded-xl text-center shadow-lg countdown-display-box">
+                <p class="text-base font-medium text-white/90">Days Until Next Birthday</p>
+                <div id="birthday-countdown" class="text-4xl font-extrabold text-white mt-1">-- days</div>
+            </div>
+        </div>
+
+        <!-- 6. NEW: Text Case Converter Tool (Updated Interface) -->
+        <div id="text-case-converter-card" class="glass-card hidden">
+            <h2 class="text-2xl font-bold mb-6 text-text-light flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 5h10M11 15h2m-4 4h8" />
+                </svg>
+                Text Case Converter
+            </h2>
+
+            <!-- Input Text Area -->
+            <div class="space-y-4 mb-3">
+                <label for="text-input" class="block text-sm font-medium text-gray-300">Enter your text:</label>
+                <textarea id="text-input" class="w-full h-32 rounded-lg neumorphic-input resize-none" placeholder="Type or paste text here..."></textarea>
+            </div>
+            
+            <!-- Word/Character Counter -->
+            <div class="flex justify-between px-2 mb-6">
+                <span class="case-counter-display">Words: <span id="word-count">0</span></span>
+                <span class="case-counter-display">Chars: <span id="char-count">0</span></span>
+            </div>
+
+            <!-- NEW: Dropdown and Convert Button -->
+            <div class="flex space-x-3 mb-6 items-end">
+                <div class="flex-1">
+                    <label for="case-select" class="block text-sm font-medium text-gray-300 mb-2">Select Case:</label>
+                    <select id="case-select" class="w-full rounded-lg neumorphic-input appearance-none cursor-pointer">
+                        <option value="lower">lowercase</option>
+                        <option value="upper">UPPERCASE</option>
+                        <option value="sentence">Sentence Case</option>
+                        <option value="title">Title Case</option>
+                        <option value="alternate">aLtErNaTiNg CaSe</option>
+                        <option value="inverse">iNvErSe cAsE</option>
+                    </select>
+                </div>
+                <button id="apply-conversion-btn" class="w-1/3 py-3 rounded-lg neumorphic-btn-accent text-sm sm:text-base">
+                    Convert
+                </button>
+            </div>
+            
+            <!-- UX Control Buttons & Message Display -->
+            <div class="flex space-x-4">
+                <button id="copy-text-btn" class="case-btn-main flex-1 rounded-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7v4a1 1 0 001 1h4a1 1 0 001-1V7m0 4h.01M16 12a1 1 0 00-1-1H9a1 1 0 00-1 1v4a1 1 0 001 1h4a1 1 0 001-1v-4m-6 4v.01M16 16v.01" /></svg>
+                    Copy Text
+                </button>
+                <button id="clear-text-btn" class="case-btn-main flex-1 rounded-lg neumorphic-btn-secondary !bg-red-700 hover:!bg-red-600 !text-white !shadow-red-900">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3m-3 0h10" /></svg>
+                    Clear Text
+                </button>
+            </div>
+            
+            <!-- Copy Message Container -->
+            <div id="text-copy-message" class="mt-3 text-sm font-semibold text-accent-vibrant text-center opacity-0 transition-opacity duration-300"></div>
+        </div>
+        
+    </div>
+    
+    <!-- NEW FOOTER SECTION -->
+    <footer class="w-full mt-16 py-8 relative text-white bg-dark">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <!-- Copyright Text wrapped in a box (UPDATED STYLING) -->
+            <p class="text-white text-sm tracking-wide font-medium mb-6 inline-block 
+                     bg-gray-800 border border-accent-vibrant/20 
+                     px-4 py-1 rounded-lg shadow-2xl shadow-accent-vibrant/40">
+                © 2025 MyPortfolio. All rights reserved.
+            </p>
+
+            <!-- Social Media Icons Container (Updated for Visibility) -->
+            <div class="flex justify-center space-x-6">
+                <!-- Icon 1: Instagram -->
+                <a href="https://www.instagram.com/mr_rushikesh_ghuge_2330?igsh=NzEwOXJtOW1rNTZy" target="_blank" class="text-gray-300 hover:text-pink-500 transition duration-300 transform hover:scale-125 hover:drop-shadow-lg" aria-label="Instagram">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                    </svg>
+                </a>
+                <!-- Icon 2: LinkedIn -->
+                <a href="https://www.linkedin.com/in/rushikesh-ghuge-591198388?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app" target="_blank" class="text-gray-300 hover:text-blue-400 transition duration-300 transform hover:scale-125 hover:drop-shadow-lg" aria-label="LinkedIn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle>
+                    </svg>
+                </a>
+                <!-- Icon 3: X (Twitter) -->
+                <a href="https://x.com/rushikeshg89128?t=vr8JNYz6U0VtGWMGKoi9yw&s=09" target="_blank" class="text-gray-300 hover:text-white transition duration-300 transform hover:scale-125 hover:drop-shadow-lg" aria-label="X (Twitter)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.814L4.99 22.25H1.68l7.73-8.835L1.254 2.25H8.08l4.71 6.227L18.244 2.25zM17.8 19.38L16.29 5.06h-1.09L17.8 19.38h1.09z"/>
+                    </svg>
+                </a>
+                <!-- Icon 4: GitHub -->
+                <a href="https://github.com/rushikeshghuge73-cloud" target="_blank" class="text-gray-300 hover:text-gray-100 transition duration-300 transform hover:scale-125 hover:drop-shadow-lg" aria-label="GitHub">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.8c0-1.7-.6-2.9-2.8-3.2 5.1-.6 10.4-2.5 10.4-11.4 0-3.2-1.1-5.8-2.9-7.8 0 0-1.2-.4-4.1 1.1-.9-.2-2.3-.3-3.7-.3s-2.8.1-3.7.3c-2.9-1.5-4.1-1.1-4.1-1.1-1.8 2-2.9 4.6-2.9 7.8 0 8.9 5.3 10.8 10.4 11.4-2.2.3-3.4 1.5-3.4 3.2v3.8"></path>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ===============================
+        // TONE.JS (Alarm System) SETUP
+        // ===============================
+        
+        let synth = null; 
+
+        function initializeTone() {
+            if (typeof Tone !== 'undefined') {
+                try {
+                    if (!synth) {
+                        synth = new Tone.MembraneSynth().toDestination();
+                    }
+                } catch (e) {
+                    console.error("Failed to initialize Tone.js components:", e);
+                    synth = null;
+                }
+            } else {
+                console.warn("Tone.js not loaded. Alarm sounds disabled.");
+            }
+        }
+
+        const playAlarm = () => {
+            if (!synth) return; 
+
+            if (typeof Tone !== 'undefined' && Tone.context.state !== 'running') {
+                Tone.start().then(() => {
+                    synth.triggerAttackRelease("C4", "8n");
+                    synth.triggerAttackRelease("G4", "8n", "+0.2");
+                }).catch(e => console.error("Tone.js failed to start context:", e));
+            } else if (synth) {
+                synth.triggerAttackRelease("C4", "8n");
+                synth.triggerAttackRelease("G4", "8n", "+0.2");
+            }
+        };
+
+        // ===================================
+        // GLOBAL UTILITY FUNCTIONS
+        // ===================================
+
+        /** Utility to display copy messages (reused and extended) */
+        function showCopyMessage(message, elementId) {
+            const msgDiv = document.getElementById(elementId);
+            if (!msgDiv) return;
+            
+            // Primary color used for success messages in this dark theme
+            const primaryColor = '#06b6d4'; 
+            msgDiv.style.color = message.includes('Failed') || message.includes('empty') ? '#f44336' : primaryColor; 
+
+            msgDiv.textContent = message;
+            msgDiv.classList.remove('opacity-0');
+            setTimeout(() => {
+                msgDiv.classList.add('opacity-0');
+            }, 2000);
+        }
+
+        // ===============================
+        // TABBED NAVIGATION LOGIC (NEW)
+        // ===============================
+        
+        const TAB_CONFIG = [
+            { id: 'unit-converter-card', name: 'Unit Converter' },
+            { id: 'clock-timer-card', name: 'Digital Clock' },
+            { id: 'currency-converter-card', name: 'Currency Converter' },
+            { id: 'basic-calculator-card', name: 'Basic Calculator' },
+            { id: 'age-birthday-card', name: 'Age & Birthday' },
+            { id: 'text-case-converter-card', name: 'Text Case Converter' },
+        ];
+        
+        const INITIAL_TAB_ID = TAB_CONFIG[0].id; // Unit Converter is the default
+
+        function setupTabs() {
+            const tabsContainer = document.getElementById('utility-tabs');
+            
+            TAB_CONFIG.forEach((tab, index) => {
+                const button = document.createElement('button');
+                button.textContent = tab.name;
+                button.className = 'tab-btn';
+                button.dataset.target = tab.id;
+                
+                // Add click listener
+                button.addEventListener('click', () => {
+                    showTab(tab.id);
+                });
+                
+                tabsContainer.appendChild(button);
+            });
+            
+            // Ensure initial tab styling and visibility is set
+            showTab(INITIAL_TAB_ID);
+        }
+
+        function showTab(tabId) {
+            // 1. Hide all cards and remove entrance animations (if any)
+            document.querySelectorAll('#utility-content-container > .glass-card').forEach(card => {
+                card.classList.add('hidden');
+            });
+
+            // 2. Show the selected card
+            const activeCard = document.getElementById(tabId);
+            if (activeCard) {
+                activeCard.classList.remove('hidden');
+                
+                // Special handling for content that needs immediate refresh/focus on display
+                if (tabId === 'basic-calculator-card') {
+                    // Update calculator display to ensure it's not 'Error' or stale
+                    updateDisplay(); 
+                } else if (tabId === 'age-birthday-card') {
+                    // Recalculate age on tab switch, in case time passed
+                    const savedDob = localStorage.getItem(LAST_USED_DOB_KEY);
+                    if (savedDob) {
+                        calculateAgeAndCountdown(savedDob);
+                    }
+                }
+            }
+
+            // 3. Update button styles
+            document.querySelectorAll('#utility-tabs button').forEach(button => {
+                if (button.dataset.target === tabId) {
+                    button.classList.add('neumorphic-btn-accent');
+                    button.classList.remove('neumorphic-btn-secondary');
+                } else {
+                    button.classList.add('neumorphic-btn-secondary');
+                    button.classList.remove('neumorphic-btn-accent');
+                }
+            });
+        }
+
+
+        // ===============================
+        // UNIT CONVERTER LOGIC (Existing)
+        // ===============================
+
+        const valueInput = document.getElementById('from-value');
+        const fromUnitSelect = document.getElementById('from-unit');
+        const toUnitSelect = document.getElementById('to-unit');
+        const swapBtn = document.getElementById('swap-btn');
+        const resultDisplay = document.getElementById('result-display');
+
+        function convert() {
+            const value = parseFloat(valueInput.value);
+            const fromUnit = fromUnitSelect.value;
+            const toUnit = toUnitSelect.value;
+            let convertedValue;
+
+            if (isNaN(value)) {
+                resultDisplay.textContent = '0.00';
+                return;
+            }
+
+            // Conversion Logic
+            switch (fromUnit) {
+                case 'celsius':
+                    convertedValue = (toUnit === 'fahrenheit') ? (value * 9/5) + 32 : value;
+                    break;
+                case 'fahrenheit':
+                    convertedValue = (toUnit === 'celsius') ? (value - 32) * 5/9 : value;
+                    break;
+                case 'kilograms':
+                    convertedValue = (toUnit === 'pounds') ? value * 2.20462 : value;
+                    break;
+                case 'pounds':
+                    convertedValue = (toUnit === 'kilograms') ? value / 2.20462 : value;
+                    break;
+                case 'meters':
+                    convertedValue = (toUnit === 'feet') ? value * 3.28084 : value;
+                    break;
+                case 'feet':
+                    convertedValue = (toUnit === 'meters') ? value / 3.28084 : value;
+                    break;
+                default:
+                    convertedValue = value;
+            }
+
+            resultDisplay.textContent = convertedValue.toFixed(2);
+        }
+
+        function swapUnits() {
+            const tempFrom = fromUnitSelect.value;
+            const tempTo = toUnitSelect.value;
+            fromUnitSelect.value = tempTo;
+            toUnitSelect.value = tempFrom;
+            convert();
+        }
+
+        // ===============================
+        // CLOCK & TIMER LOGIC (Existing)
+        // ===============================
+
+        const clockDisplay = document.getElementById('clock-display');
+        const clockControlBtn = document.getElementById('clock-control-btn');
+        const timerMinutesInput = document.getElementById('timer-minutes');
+        const timerSecondsInput = document.getElementById('timer-seconds');
+        const startBtn = document.getElementById('start-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const timerDisplay = document.getElementById('timer-display');
+        const timerInputs = document.getElementById('timer-inputs');
+
+        // Color/Style Constants for JS logic
+        const ACCENT_CLASS = 'neumorphic-btn-accent';
+        const SECONDARY_CLASS = 'neumorphic-btn-secondary';
+
+        let timerInterval;
+        let clockInterval;
+        let totalSeconds = 0;
+        let isRunning = false;
+        let isClockRunning = true;
+
+        function updateClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            clockDisplay.textContent = `${hours}:${minutes}:${seconds}`;
+        }
+
+        function toggleClock() {
+            if (isClockRunning) {
+                clearInterval(clockInterval);
+                clockControlBtn.textContent = 'Resume Clock';
+                // Pause state: use accent color for "Resume" CTA
+                clockControlBtn.classList.remove(SECONDARY_CLASS);
+                clockControlBtn.classList.add(ACCENT_CLASS);
+                isClockRunning = false;
+            } else {
+                clockInterval = setInterval(updateClock, 1000);
+                clockControlBtn.textContent = 'Pause Clock';
+                // Running state: reset to secondary/neutral style
+                clockControlBtn.classList.remove(ACCENT_CLASS);
+                clockControlBtn.classList.add(SECONDARY_CLASS);
+                isClockRunning = true;
+            }
+        }
+
+        function toggleTimer() {
+            if (isRunning) {
+                // Pause Timer
+                clearInterval(timerInterval);
+                startBtn.textContent = 'Resume';
+                // Pause state: set to secondary style for neutral/pause look
+                startBtn.classList.remove(ACCENT_CLASS);
+                startBtn.classList.add(SECONDARY_CLASS); 
+
+                isRunning = false;
+                timerMinutesInput.readOnly = false;
+                timerSecondsInput.readOnly = false;
+            } else {
+                // Start or Resume Timer
+                if (startBtn.textContent === 'Start' || timerDisplay.textContent === 'Time\'s Up!') {
+                    if (timerDisplay.textContent === 'Time\'s Up!') {
+                        resetTimer();
+                    }
+                    const minutes = parseInt(timerMinutesInput.value) || 0;
+                    const seconds = parseInt(timerSecondsInput.value) || 0;
+                    totalSeconds = minutes * 60 + seconds;
+
+                    if (totalSeconds <= 0) {
+                        timerDisplay.textContent = 'Set Time!';
+                        setTimeout(() => timerDisplay.textContent = '00:00', 1500);
+                        return;
+                    }
+                } 
+
+                startBtn.textContent = 'Pause';
+                // Running state: set to accent color
+                startBtn.classList.remove(SECONDARY_CLASS);
+                startBtn.classList.add(ACCENT_CLASS);
+
+                isRunning = true;
+                timerInputs.style.opacity = 0.7; 
+                timerMinutesInput.readOnly = true; 
+                timerSecondsInput.readOnly = true;
+
+                timerInterval = setInterval(() => {
+                    if (totalSeconds <= 0) {
+                        clearInterval(timerInterval);
+                        timerDisplay.textContent = 'Time\'s Up!';
+                        playAlarm();
+                        
+                        // Reset button appearance
+                        resetButtonAppearance();
+                        isRunning = false;
+                        timerInputs.style.opacity = 1;
+                        timerMinutesInput.readOnly = false; 
+                        timerSecondsInput.readOnly = false;
+                        return;
+                    }
+
+                    const displayMinutes = Math.floor(totalSeconds / 60);
+                    const displaySeconds = totalSeconds % 60;
+                    timerDisplay.textContent = `${String(displayMinutes).padStart(2, '0')}:${String(displaySeconds).padStart(2, '0')}`;
+                    totalSeconds--;
+                }, 1000);
+            }
+        }
+        
+        // Helper function to reset the Start button appearance to default secondary style
+        function resetButtonAppearance() {
+            startBtn.textContent = 'Start'; 
+            startBtn.classList.remove(ACCENT_CLASS);
+            startBtn.classList.add(SECONDARY_CLASS);
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            totalSeconds = 0;
+            isRunning = false;
+            timerDisplay.textContent = '00:00';
+            timerMinutesInput.value = '';
+            timerSecondsInput.value = '';
+            
+            resetButtonAppearance();
+            timerInputs.style.opacity = 1;
+            timerMinutesInput.readOnly = false; 
+            timerSecondsInput.readOnly = false;
+        }
+
+        // ===============================
+        // CURRENCY CONVERTER LOGIC (Existing)
+        // ===============================
+
+        const currencyAmountInput = document.getElementById('currency-amount');
+        const fromCurrencySelect = document.getElementById('from-currency');
+        const toCurrencySelect = document.getElementById('to-currency');
+        const convertCurrencyBtn = document.getElementById('convert-currency-btn');
+        const currencyResultDisplay = document.getElementById('currency-result-display');
+        const lastUpdatedTimeSpan = document.getElementById('last-updated-time');
+        const copyCurrencyBtn = document.getElementById('copy-currency-btn');
+        const copyMessageDiv = document.getElementById('copy-message'); 
+        
+        const API_BASE_URL = 'https://open.er-api.com/v6/latest'; 
+
+        const AUTO_REFRESH_MS = 6 * 60 * 1000; 
+        let autoFetchInterval;
+        
+        const CURRENCY_LIST = {
+            "USD": "US Dollar", "EUR": "Euro", "JPY": "Japanese Yen", "GBP": "British Pound Sterling",
+            "AUD": "Australian Dollar", "CAD": "Canadian Dollar", "CHF": "Swiss Franc", "CNY": "Chinese Yuan",
+            "INR": "Indian Rupee", "BRL": "Brazilian Real", "RUB": "Russian Ruble", "MXN": "Mexican Peso",
+            "ZAR": "South African Rand", "NZD": "New Zealand Dollar", "SGD": "Singapore Dollar", "HKD": "Hong Kong Dollar",
+            "KRW": "South Korean Won", "SEK": "Swedish Krona", "NOK": "Norwegian Krone", "DKK": "Danish Krone",
+            "PLN": "Polish Złoty", "THB": "Thai Baht", "IDR": "Indonesian Rupiah", "MYR": "Malaysian Ringgit",
+            "PHP": "Philippine Peso", "TRY": "Turkish Lira", "SAR": "Saudi Riyal", "AED": "UAE Dirham",
+            "ILS": "Israeli Shekel", "CLP": "Chilean Peso", "COP": "Colombian Peso", "EGP": "Egyptian Pound",
+            "VND": "Vietnamese Dong", "TWD": "New Taiwan Dollar", "HUF": "Hungarian Forint", "CZK": "Czech Koruna",
+            "PKR": "Pakistani Rupee", "BDT": "Bangladeshi Taka", "NGN": "Nigerian Naira", "KES": "Kenyan Shilling",
+            "ARS": "Argentine Peso", "PEN": "Peruvian Sol", "ISK": "Icelandic Króna", "RON": "Romanian Leu", 
+            "UAH": "Ukrainian Hryvnia", "GHS": "Ghanaian Cedi", "QAR": "Qatari Riyal", "KWD": "Kuwaiti Dinar", 
+            "OMR": "Omani Rial", "LKR": "Sri Lankan Rupee"
+        };
+        
+        function populateCurrencyDropdowns() {
+            const fromSelect = document.getElementById('from-currency');
+            const toSelect = document.getElementById('to-currency');
+            
+            fromSelect.innerHTML = '';
+            toSelect.innerHTML = '';
+
+            for (const code in CURRENCY_LIST) {
+                const name = CURRENCY_LIST[code];
+                
+                const optionFrom = document.createElement('option');
+                optionFrom.value = code;
+                optionFrom.textContent = `${code} - ${name}`;
+                fromSelect.appendChild(optionFrom);
+
+                const optionTo = document.createElement('option');
+                optionTo.value = code;
+                optionTo.textContent = `${code} - ${name}`;
+                toSelect.appendChild(optionTo);
+            }
+
+            fromSelect.value = 'USD'; 
+            toSelect.value = 'EUR';
+        }
+
+        async function fetchWithRetry(url, attempt = 1, maxAttempts = 3) {
+            const delay = 1000 * Math.pow(2, attempt - 1); 
+
+            try {
+                const response = await fetch(url);
+                if (!response.ok) {
+                    throw new Error(`HTTP status ${response.status}`);
+                }
+                return await response.json();
+            } catch (error) {
+                if (attempt < maxAttempts) {
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    return fetchWithRetry(url, attempt + 1, maxAttempts);
+                } else {
+                    console.error("Max retries reached for API call.", error);
+                    throw new Error('API request failed after multiple retries.');
+                }
+            }
+        }
+        
+        async function fetchExchangeRate(isPeriodicUpdate = false) {
+            const amount = parseFloat(currencyAmountInput.value);
+            const from = fromCurrencySelect.value;
+            const to = toCurrencySelect.value;
+
+            if (!isPeriodicUpdate) {
+                if (isNaN(amount) || amount <= 0) {
+                    currencyResultDisplay.textContent = 'Invalid Amount';
+                    return;
+                }
+                currencyResultDisplay.textContent = 'Fetching...';
+                convertCurrencyBtn.disabled = true;
+            } else if (isNaN(amount) || amount <= 0) {
+                 if (currencyResultDisplay.textContent.includes(to)) {
+                    currencyResultDisplay.textContent = '0.00';
+                }
+            }
+            
+            try {
+                const apiUrl = `${API_BASE_URL}/${from}`;
+                const data = await fetchWithRetry(apiUrl);
+                
+                if (!data || data.result !== 'success' || !data.rates) {
+                    const errorDetails = data?.error?.message || 'API response format error. Check API status or rate limit.';
+                    throw new Error(`API Failure: ${errorDetails}`);
+                }
+
+                const rate = data.rates[to];
+                
+                if (rate) {
+                    if (amount > 0) {
+                        const convertedAmount = amount * rate;
+                        currencyResultDisplay.textContent = `${convertedAmount.toFixed(2)} ${to}`;
+                    } else if (!isPeriodicUpdate) {
+                        currencyResultDisplay.textContent = '0.00';
+                    }
+
+                    const now = new Date();
+                    lastUpdatedTimeSpan.textContent = now.toLocaleTimeString();
+
+                } else {
+                    if (!isPeriodicUpdate) {
+                            currencyResultDisplay.textContent = 'Rate Unavailable';
+                    }
+                }
+
+            } catch (error) {
+                console.error("Critical error in currency conversion:", error);
+                
+                let displayMessage = 'Network Error (Try Again)';
+                if (error.message.startsWith('API Failure')) {
+                    displayMessage = `Rate Error: ${error.message.substring(13).slice(0, 30)}...`;
+                }
+
+                if (!isPeriodicUpdate) {
+                    currencyResultDisplay.textContent = displayMessage;
+                } else {
+                    lastUpdatedTimeSpan.textContent = 'Failed to fetch!';
+                }
+            } finally {
+                if (!isPeriodicUpdate) {
+                    convertCurrencyBtn.disabled = false;
+                }
+            }
+        }
+        
+        function copyCurrencyResultToClipboard() {
+            const text = currencyResultDisplay.textContent;
+            
+            if (text === '0.00' || text === 'Fetching...' || text.includes('Error') || text.includes('Invalid')) return;
+            
+            // Function to run the fallback logic (document.execCommand)
+            const runFallbackCopy = () => {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                    showCopyMessage(`Copied: ${text} (Fallback)`, 'copy-message');
+                } catch (err) {
+                    console.error('Could not copy text (Fallback): ', err);
+                    showCopyMessage('Copy failed! (Fallback)', 'copy-message');
+                } finally {
+                    document.body.removeChild(textarea);
+                }
+            };
+
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showCopyMessage(`Copied: ${text}`, 'copy-message');
+                }).catch(err => {
+                    // If modern API fails (due to Permissions Policy in iframe), use fallback
+                    console.error('Clipboard API failed, attempting fallback:', err);
+                    runFallbackCopy();
+                });
+            } else { // Fallback if navigator.clipboard is completely unavailable
+                runFallbackCopy();
+            }
+        }
+
+        /**
+         * Initiates the background periodic rate fetching.
+         */
+        function startAutoRateFetching() {
+            // Clear any existing interval before starting a new one
+            if (autoFetchInterval) {
+                clearInterval(autoFetchInterval);
+            }
+            
+            // Initial fetch for the main currency converter 
+            fetchExchangeRate(true); 
+
+            // Set up interval for periodic background updates 
+            autoFetchInterval = setInterval(() => {
+                fetchExchangeRate(true);
+            }, AUTO_REFRESH_MS);
+        }
+
+        // ===============================
+        // BASIC CALCULATOR LOGIC (Existing)
+        // ===============================
+        
+        const calcDisplay = document.getElementById('calc-display');
+        const calcHistory = document.getElementById('calc-history');
+        const calcButtons = document.querySelectorAll('.calc-btn');
+
+        let displayValue = '0';
+        let firstOperand = null;
+        let operator = null;
+        let waitingForSecondOperand = false;
+        let lastResult = null;
+
+        function updateDisplay() {
+            calcDisplay.textContent = displayValue.length > 15 ? 
+                parseFloat(displayValue).toExponential(8) : displayValue;
+        }
+
+        function inputDigit(digit) {
+            if (waitingForSecondOperand === true) {
+                displayValue = digit;
+                waitingForSecondOperand = false;
+            } else {
+                if (digit === '.' && displayValue.includes('.')) return;
+
+                if (displayValue === '0' && digit !== '.') {
+                    displayValue = digit;
+                } else {
+                    displayValue += digit;
+                }
+            }
+            updateDisplay();
+        }
+
+        function mapOperatorForDisplay(op) {
+            switch (op) {
+                case '*': return '×';
+                case '/': return '÷';
+                case '+': return '+';
+                case '-': return '-';
+                case '%': return '% of';
+                default: return op;
+            }
+        }
+
+        function handleOperator(nextOperator) {
+            const inputValue = parseFloat(displayValue);
+
+            if (operator && waitingForSecondOperand) {
+                operator = nextOperator;
+                calcHistory.textContent = `${firstOperand} ${mapOperatorForDisplay(operator)}`;
+                return;
+            }
+
+            if (firstOperand === null) {
+                firstOperand = inputValue;
+            } else if (operator) {
+                const result = performCalculation(firstOperand, operator, inputValue);
+                
+                if (result === 'Error') {
+                    clearAll();
+                    calcDisplay.textContent = 'Error';
+                    return;
+                }
+
+                displayValue = String(result);
+                firstOperand = result;
+                lastResult = result;
+            }
+            
+            waitingForSecondOperand = true;
+            operator = nextOperator;
+            
+            calcHistory.textContent = `${firstOperand} ${mapOperatorForDisplay(operator)}`;
+            updateDisplay();
+        }
+        
+        function performCalculation(first, op, second) {
+            let result;
+            switch (op) {
+                case '+': result = first + second; break;
+                case '-': result = first - second; break;
+                case '*': result = first * second; break;
+                case '/': result = second === 0 ? 'Error' : first / second; break;
+                case '%': result = first * (second / 100); break;
+                default: return second;
+            }
+            
+            return typeof result === 'number' ? parseFloat(result.toFixed(10)) : result;
+        }
+
+        function clearAll() {
+            displayValue = '0';
+            firstOperand = null;
+            operator = null;
+            waitingForSecondOperand = false;
+            lastResult = null;
+            calcHistory.textContent = '';
+            updateDisplay();
+        }
+
+        function handleEquals() {
+            if (firstOperand === null || operator === null) {
+                if (lastResult !== null) {
+                    calcHistory.textContent = `${lastResult} =`;
+                } else {
+                    calcHistory.textContent = `${displayValue} =`;
+                }
+                return;
+            }
+            
+            const secondOperand = waitingForSecondOperand ? firstOperand : parseFloat(displayValue);
+            
+            const result = performCalculation(firstOperand, operator, secondOperand);
+            
+            if (result === 'Error') {
+                clearAll();
+                calcDisplay.textContent = 'Error';
+                return;
+            }
+            
+            calcHistory.textContent = `${firstOperand} ${mapOperatorForDisplay(operator)} ${secondOperand} =`;
+            displayValue = String(result);
+            firstOperand = null; 
+            operator = null; 
+            waitingForSecondOperand = false; 
+            lastResult = result; 
+            updateDisplay();
+        }
+
+        function deleteLast() {
+            if (displayValue === '0' || displayValue === '') return;
+            
+            if (displayValue.length === 1) {
+                displayValue = '0';
+            } else {
+                displayValue = displayValue.slice(0, -1);
+            }
+            updateDisplay();
+        }
+
+        function handleButtonPress(value) {
+            if (/[0-9.]/.test(value)) {
+                inputDigit(value);
+            } else if (value === '+' || value === '-' || value === '*' || value === '/' || value === '%') {
+                const internalOperator = value === '*' ? '*' : (value === '/' ? '/' : value);
+                handleOperator(internalOperator);
+            } else if (value === '=') {
+                handleEquals();
+            } else if (value === 'clear') {
+                clearAll();
+            } else if (value === 'back') {
+                deleteLast();
+            }
+        }
+
+
+        // ===============================
+        // AGE & BIRTHDAY COUNTDOWN LOGIC (Existing)
+        // ===============================
+
+        const dobInput = document.getElementById('date-of-birth');
+        const ageYearsDisplay = document.getElementById('age-years');
+        const ageMonthsDisplay = document.getElementById('age-months');
+        const ageDaysDisplay = document.getElementById('age-days');
+        const birthdayCountdownDisplay = document.getElementById('birthday-countdown');
+
+        const LAST_USED_DOB_KEY = 'utilityHub_dob';
+
+        /**
+         * Calculates age in years, months, and days, and days until next birthday.
+         * @param {string} dobString - Date of birth in 'YYYY-MM-DD' format.
+         */
+        function calculateAgeAndCountdown(dobString) {
+            const today = new Date();
+            // Use time zone offset to ensure the DOB is treated as local midnight
+            const dob = new Date(dobString.replace(/-/g, '/')); 
+
+            if (isNaN(dob.getTime())) return;
+
+            // --- Age Calculation ---
+            let ageYears = today.getFullYear() - dob.getFullYear();
+            let ageMonths = today.getMonth() - dob.getMonth();
+            let ageDays = today.getDate() - dob.getDate();
+            
+            // Adjustments for month/day
+            if (ageDays < 0) {
+                // Get number of days in the month *prior* to the current month
+                const daysInPrevMonth = new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+                ageDays += daysInPrevMonth;
+                ageMonths--;
+            }
+            if (ageMonths < 0) {
+                ageMonths += 12;
+                ageYears--;
+            }
+            
+            // Ensure displays are clear of previous effects
+            birthdayCountdownDisplay.classList.remove('text-red-500', 'font-extrabold', 'animate-pulse');
+
+            // --- Countdown Calculation ---
+            const dobMonth = dob.getMonth();
+            const dobDay = dob.getDate();
+            
+            // Set next birthday to this year
+            let nextBirthday = new Date(today.getFullYear(), dobMonth, dobDay);
+
+            // If the birthday is today
+            if (today.getMonth() === dobMonth && today.getDate() === dobDay) {
+                // Birthday is today
+                birthdayCountdownDisplay.textContent = 'TODAY! 🎉';
+                birthdayCountdownDisplay.classList.add('text-red-500', 'font-extrabold', 'animate-pulse');
+            } else {
+                // If nextBirthday is in the past (already passed this year), set it to next year
+                if (today > nextBirthday) {
+                    nextBirthday.setFullYear(today.getFullYear() + 1);
+                }
+
+                // Calculate the difference in time (milliseconds)
+                const diffTime = nextBirthday.getTime() - today.getTime();
+                // Convert to days (rounding up to ensure the day itself is counted)
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
+                
+                birthdayCountdownDisplay.textContent = `${diffDays} days`;
+            }
+
+            // Update the age displays
+            ageYearsDisplay.textContent = ageYears;
+            ageMonthsDisplay.textContent = ageMonths;
+            ageDaysDisplay.textContent = ageDays;
+            
+            localStorage.setItem(LAST_USED_DOB_KEY, dobString);
+        }
+
+        /**
+         * Loads the initial DOB from localStorage and starts the calculation.
+         */
+        function loadInitialDOB() {
+            const savedDob = localStorage.getItem(LAST_USED_DOB_KEY);
+            if (savedDob) {
+                dobInput.value = savedDob;
+                // Run conversion right away
+                calculateAgeAndCountdown(savedDob);
+            }
+        }
+
+        // ===================================
+        // NEW: TEXT CASE CONVERTER LOGIC
+        // ===================================
+
+        const textInput = document.getElementById('text-input');
+        const caseSelect = document.getElementById('case-select'); // NEW
+        const applyConversionBtn = document.getElementById('apply-conversion-btn'); // NEW
+        const wordCountDisplay = document.getElementById('word-count');
+        const charCountDisplay = document.getElementById('char-count');
+        const copyTextBtn = document.getElementById('copy-text-btn');
+        const clearTextBtn = document.getElementById('clear-text-btn');
+        const textCopyMessageDiv = document.getElementById('text-copy-message');
+
+        /**
+         * Updates the word and character counts dynamically.
+         */
+        function updateCounts() {
+            const text = textInput.value;
+            // Character count includes spaces
+            const charCount = text.length;
+            
+            // Word count (splits by any whitespace and filters out empty strings)
+            const words = text.match(/\S+/g) || [];
+            const wordCount = words.length;
+
+            charCountDisplay.textContent = charCount;
+            wordCountDisplay.textContent = wordCount;
+        }
+
+        /**
+         * Converts text to the specified case type.
+         */
+        function convertTextCase(text, type) {
+            if (!text) return "";
+            
+            switch (type) {
+                case 'lower':
+                    return text.toLowerCase();
+                case 'upper':
+                    return text.toUpperCase();
+                case 'sentence':
+                    let sentence = text.toLowerCase().trim();
+                    if (!sentence) return "";
+                    sentence = sentence.charAt(0).toUpperCase() + sentence.slice(1);
+                    sentence = sentence.replace(/([.!?]\s*)([a-z])/g, (match, sep, char) => {
+                        return sep + char.toUpperCase();
+                    });
+                    return sentence;
+
+                case 'title':
+                    const minorWords = ["a", "an", "and", "as", "at", "but", "by", "for", "in", "nor", "of", "on", "or", "so", "the", "to", "up", "yet"];
+                    
+                    let title = text.toLowerCase().split(' ');
+                    for (let i = 0; i < title.length; i++) {
+                        const word = title[i];
+                        if (word.length > 0) {
+                            if (i === 0 || !minorWords.includes(word)) {
+                                title[i] = word.charAt(0).toUpperCase() + word.slice(1);
+                            }
+                        }
+                    }
+                    return title.join(' ');
+                    
+                case 'alternate':
+                    let alternate = '';
+                    // Track only letters for alternating case, ignoring spaces and punctuation
+                    let shouldBeUpper = true; 
+                    for (let i = 0; i < text.length; i++) {
+                        const char = text[i];
+                        if (/[a-zA-Z]/.test(char)) {
+                            alternate += shouldBeUpper ? char.toUpperCase() : char.toLowerCase();
+                            shouldBeUpper = !shouldBeUpper; // Flip state only for letters
+                        } else {
+                            alternate += char;
+                        }
+                    }
+                    return alternate;
+
+                case 'inverse':
+                    let inverse = '';
+                    for (let i = 0; i < text.length; i++) {
+                        const char = text[i];
+                        if (char === char.toUpperCase() && char !== char.toLowerCase()) {
+                            inverse += char.toLowerCase();
+                        } else if (char === char.toLowerCase() && char !== char.toUpperCase()) {
+                            inverse += char.toUpperCase();
+                        } else {
+                            inverse += char; // Keep non-alphabetic characters as is
+                        }
+                    }
+                    return inverse;
+
+                default:
+                    return text;
+            }
+        }
+
+        /**
+         * Handler for the new Convert button.
+         */
+        function handleConversion() {
+            const caseType = caseSelect.value;
+            const originalText = textInput.value;
+            const convertedText = convertTextCase(originalText, caseType);
+            textInput.value = convertedText; 
+            updateCounts(); // Important: updates counts after conversion
+        }
+
+        /**
+         * Copies the current content of the textarea to the clipboard.
+         */
+        function copyTextToClipboard() {
+            const text = textInput.value;
+            
+            if (!text) {
+                 showCopyMessage('Text area is empty!', 'text-copy-message');
+                 return;
+            }
+            
+            const runFallbackCopy = () => {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                    showCopyMessage(`Copied! (Fallback)`, 'text-copy-message');
+                } catch (err) {
+                    console.error('Could not copy text (Fallback): ', err);
+                    showCopyMessage('Copy failed!', 'text-copy-message');
+                } finally {
+                    document.body.removeChild(textarea);
+                }
+            };
+
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showCopyMessage('Copied!', 'text-copy-message');
+                }).catch(err => {
+                    console.error('Clipboard API failed, attempting fallback:', err);
+                    runFallbackCopy();
+                });
+            } else { 
+                runFallbackCopy();
+            }
+        }
+
+        /**
+         * Clears the input text area and resets the counter.
+         */
+        function clearText() {
+            textInput.value = '';
+            updateCounts();
+            showCopyMessage('Text cleared!', 'text-copy-message');
+        }
+
+
+        // ===============================
+        // GLOBAL KEYBOARD AND SCROLL
+        // ===============================
+
+        function handleGlobalKeydown(event) {
+            const key = event.key;
+            let mappedValue = null;
+
+            const activeElement = document.activeElement;
+            const isInputFocused = activeElement && (activeElement.tagName === 'INPUT' || activeElement.tagName === 'SELECT' || activeElement.tagName === 'TEXTAREA');
+
+            // Only listen for calculator keys if the Calculator tab is active and no other input is focused
+            if (document.getElementById('basic-calculator-card')?.classList.contains('hidden') === false) {
+                if (/[0-9.]/.test(key)) {
+                    mappedValue = key;
+                } else if (key === '+') {
+                    mappedValue = '+';
+                } else if (key === '-') {
+                    mappedValue = '-';
+                } else if (key === '*' || key === 'x') {
+                    mappedValue = '*'; 
+                } else if (key === '/') {
+                    event.preventDefault(); 
+                    mappedValue = '/'; 
+                } else if (key === 'Enter' || key === '=') {
+                    // Only process calculator equals if calculator is the primary intent
+                    if (activeElement.tagName !== 'TEXTAREA') {
+                        event.preventDefault(); 
+                        mappedValue = '=';
+                    }
+                } else if (key === 'Backspace') {
+                    if (!isInputFocused) {
+                        event.preventDefault();
+                    }
+                    mappedValue = 'back';
+                } else if (key === 'Delete') {
+                    mappedValue = 'clear';
+                } else if (key === '%') {
+                    mappedValue = '%';
+                }
+            }
+
+
+            if (mappedValue && document.getElementById('basic-calculator-card')?.classList.contains('hidden') === false && !isInputFocused) {
+                // If calculator tab is open and we aren't typing in an input, process calculator keys
+                handleButtonPress(mappedValue);
+            }
+        }
+
+        // Removed scrollToTop function
+
+        // ===============================
+        // APPLICATION INITIALIZATION
+        // ===============================
+        
+        window.onload = function() {
+            // 1. Initialize clock and tone.js
+            clockInterval = setInterval(updateClock, 1000);
+            updateClock();
+            initializeTone(); 
+            
+            // 2. Converters setup
+            convert(); // Unit converter
+            populateCurrencyDropdowns();
+            startAutoRateFetching(); 
+            currencyResultDisplay.textContent = '0.00';
+            
+            // 3. Calculator setup
+            updateDisplay();
+            
+            // 4. Age & Birthday tool setup (with localStorage)
+            loadInitialDOB();
+
+            // 5. Text Converter initial setup
+            updateCounts(); // Initialize counter on load
+            
+            // 6. Set up the new tabbed navigation
+            setupTabs();
+
+
+            // --- Event Listeners ---
+
+            // Unit Converter Listeners
+            valueInput.addEventListener('input', convert);
+            fromUnitSelect.addEventListener('change', convert);
+            toUnitSelect.addEventListener('change', convert);
+            swapBtn.addEventListener('click', swapUnits);
+
+            // Clock/Timer Listeners
+            clockControlBtn.addEventListener('click', toggleClock);
+            startBtn.addEventListener('click', toggleTimer);
+            resetBtn.addEventListener('click', resetTimer);
+            timerMinutesInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); toggleTimer(); } });
+            timerSecondsInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); toggleTimer(); } });
+
+
+            // Currency Converter Listeners
+            convertCurrencyBtn.addEventListener('click', () => fetchExchangeRate(false));
+            copyCurrencyBtn.addEventListener('click', copyCurrencyResultToClipboard);
+            currencyAmountInput.addEventListener('keydown', (e) => { 
+                if (e.key === 'Enter') { e.preventDefault(); fetchExchangeRate(false); } 
+            });
+
+            // Calculator Button Listeners
+            calcButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const value = button.getAttribute('data-value');
+                    handleButtonPress(value);
+                });
+            });
+
+            // Age/Birthday Listener
+            dobInput.addEventListener('change', (e) => {
+                const dobString = e.target.value;
+                if (dobString) {
+                    calculateAgeAndCountdown(dobString);
+                } else {
+                    ageYearsDisplay.textContent = '--';
+                    ageMonthsDisplay.textContent = '--';
+                    ageDaysDisplay.textContent = '--';
+                    localStorage.removeItem(LAST_USED_DOB_KEY);
+                }
+            });
+            
+            // Text Converter Listeners
+            textInput.addEventListener('input', updateCounts);
+            applyConversionBtn.addEventListener('click', handleConversion);
+            copyTextBtn.addEventListener('click', copyTextToClipboard);
+            clearTextBtn.addEventListener('click', clearText);
+
+            // Global Listeners
+            // Removed document.getElementById('scroll-to-top-indicator').addEventListener('click', scrollToTop);
+            document.addEventListener('keydown', handleGlobalKeydown);
+
+        };
+
+    </script>
+</body>
+</html>
